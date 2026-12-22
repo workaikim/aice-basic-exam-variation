@@ -91,8 +91,8 @@ export function mountShell(root, ctx) {
   root.replaceChildren(h('div', { class: 'aidu' }, top, h('div', { class: 'a-body' }, rail, content)));
 
   async function resetData() {
-    if (!(await confirmModal('데이터 초기화', ['작업공간의 가져온 데이터, 가공 데이터, 저장 모델이 모두 삭제됩니다.', '초기화하시겠습니까?']))) return;
-    ctx.store.clear(); ctx.state = { page: 'home' }; toast('데이터가 초기화되었습니다.', 'ok'); go('home', true);
+    if (!(await confirmModal('데이터 초기화', ['가공 데이터와 저장 모델이 모두 삭제됩니다. 원본 데이터는 그대로 남습니다.', '초기화하시겠습니까?']))) return;
+    ctx.store.clear(); ctx.state = { page: 'basicinfo' }; toast('데이터가 초기화되었습니다.', 'ok'); go('basicinfo', true);
   }
 
   let cleanup = null;
@@ -134,5 +134,5 @@ export function mountShell(root, ctx) {
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
   ctx.go = go;
   ctx.slot = slot;
-  go('home');
+  go('basicinfo'); // 작업 공간과 데이터가 준비돼 있으므로 분석 화면부터 연다
 }

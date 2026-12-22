@@ -24,7 +24,7 @@ html.exam, html.exam body { height: 100%; overflow: hidden; }
 .a-qbtn { background: #fff; color: var(--blue); border: 0; border-radius: 4px; height: 28px; padding: 0 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
 
 /* 오른쪽 패널 — 펼치면 AIDU 작업 영역을 가리지 않고 옆으로 밀어낸다 */
-:root { --qdw: clamp(320px, 26vw, 390px); }
+:root { --qdw: clamp(min(296px, 45vw), var(--qd-user, clamp(336px, 26vw + 16px, 406px)), max(45vw, 100vw - 480px)); } /* 크기 조절 손잡이 16px 포함. --qd-user: 끌어서 정한 넓이 */
 html.exam .aidu .a-body { transition: margin-right .2s ease; }
 /* AIDU 화면은 설정의 배율·글자 크기만큼 zoom 된다(--a-zoom). 그 안의 여백은 zoom 이 곱해지므로 나눠 두고, 패널 위치는 상단 바 높이(40px)×zoom */
 html.qd-on .aidu .a-body { margin-right: calc(var(--qdw) / var(--a-zoom, 1)); }
@@ -33,6 +33,14 @@ html.qd-on .aidu .a-body { margin-right: calc(var(--qdw) / var(--a-zoom, 1)); }
 .qd { touch-action: pan-y; } .qd-tab { touch-action: none; } /* 가로 끌기는 패널 여닫기(손가락), 세로는 평소 스크롤 */
 .qd.drag, .qd-dim.drag { transition: none; } /* 끄는 동안엔 손가락을 바로 따라오게 */
 .qd-dim { display: none; }
+/* 크기 조절 손잡이: 실습 화면과 문제 패널 사이의 전용 칸이라 양쪽 스크롤바·버튼을 가리지 않는다 */
+.qd { padding-left: 16px; }
+.qd-size { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: col-resize; touch-action: none; background: #e9ecf0; border-left: 1px solid #dfe2e6; transition: background .15s; }
+.qd-size::before { content: ''; position: absolute; left: 4px; top: 50%; width: 7px; height: 44px; margin-top: -22px; border: solid #8f959e; border-width: 0 2px; }
+.qd-size:hover, .qd-sizing .qd-size { background: #cfe2ff; } .qd-size:hover::before, .qd-sizing .qd-size::before { border-color: var(--blue); }
+.qd:not(.open) .qd-size { visibility: hidden; }
+html.qd-sizing, html.qd-sizing * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
+html.qd-sizing .aidu .a-body { transition: none; }
 .qd-tab { position: absolute; left: -28px; top: 50%; transform: translateY(-50%); width: 28px; padding: 12px 0 8px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; box-shadow: -4px 0 12px rgba(0,0,0,.08); }
 /* 펼친 상태에서도 같은 자리(패널 왼쪽 가장자리 세로 중앙)에 두어 접기 버튼을 찾기 쉽게 */
 .qd-tab:hover { color: var(--blue); }
@@ -187,7 +195,8 @@ body.result-mode .result { display: block; }
   .a-timer { padding: 0 6px; font-size: 0; gap: 0; } .a-timer b { font-size: 14px; }
   .a-qbtn { padding: 0 8px; font-size: 13px; }
   /* 휴대폰: 패널이 화면을 다 덮지 않고 왼쪽 일부(메뉴 쪽)를 남긴다. 남은 부분은 어둡게 — 탭하거나 오른쪽으로 밀면 닫힌다 */
-  .qd { width: min(86vw, 420px); }
+  .qd { width: min(86vw, 420px); padding-left: 0; }
+  .qd-size { display: none; }
   .qd-dim { display: block; position: fixed; inset: calc(40px * var(--a-zoom, 1)) 0 0 0; z-index: 899; background: rgba(15, 23, 36, .35);
     opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; touch-action: pan-y; }
   html.qd-on .qd-dim { opacity: 1; visibility: visible; }

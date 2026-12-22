@@ -44,6 +44,31 @@ function setupDrawer() {
   const dim = $('qd-dim');
   dim.onclick = () => { if (Date.now() < noClickUntil) return; qdSetOpen(false); };
   setupSwipe(qd, dim, () => { noClickUntil = Date.now() + 400; });
+  setupResize(qd);
+}
+// 실습 화면과 문제 패널의 경계를 끌어 넓이 조절. 최소·최대 넓이는 CSS(--qdw)가 지키고, 여기서는 원하는 넓이(--qd-user)만 정한다
+function setupResize(qd) {
+  const bar = $('qd-size'), root = document.documentElement, KEY = 'aicebasicv.qdw';
+  const setW = w => (w > 0 ? root.style.setProperty('--qd-user', `${w}px`) : root.style.removeProperty('--qd-user'));
+  const width = () => Math.round(qd.getBoundingClientRect().width);
+  let g = null, timer;
+  const redraw = ms => { clearTimeout(timer); timer = setTimeout(() => window.dispatchEvent(new Event('resize')), ms); }; // 그래프는 손이 멈췄을 때만 다시 그린다
+  try { setW(Number(localStorage.getItem(KEY))); } catch { /* 저장소 차단 */ }
+  bar.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); // 패널 밀어 닫기와 겹치지 않게
+  bar.onpointerdown = e => { if (e.button) return; e.preventDefault(); bar.setPointerCapture(e.pointerId); g = { x: e.clientX, w: width(), moved: false }; root.classList.add('qd-sizing'); };
+  bar.onpointermove = e => {
+    if (!g || (!g.moved && Math.abs(e.clientX - g.x) < 3)) return;
+    g.moved = true; setW(Math.max(1, g.w + g.x - e.clientX)); redraw(120);
+  };
+  bar.onlostpointercapture = () => {
+    if (!g) return;
+    const { moved } = g; g = null; root.classList.remove('qd-sizing');
+    if (!moved) return;
+    setW(width()); redraw(0);
+    try { localStorage.setItem(KEY, width()); } catch { /* 저장소 차단 */ }
+  };
+  window.addEventListener('resize', e => { if (e.isTrusted) redraw(260); }); // 창 크기가 바뀌면 배치가 자리 잡은 뒤 한 번 더 맞춘다
+  bar.ondblclick = () => { setW(0); redraw(260); try { localStorage.removeItem(KEY); } catch { /* 저장소 차단 */ } };
 }
 /* 손가락으로 문제 패널 여닫기(터치 화면):
    - 닫혀 있을 때: 오른쪽 가장자리의 [문제] 탭을 잡고 왼쪽으로 끌면 손가락을 따라 펼쳐진다

@@ -81,7 +81,7 @@ const D = {
   '입력 피처': 'Input Features', '이름': 'Name', 'numeric': 'numerical', '수치형': 'numerical', '범주형': 'categorical',
   // 모달·알림
   '확인': 'OK', '취소': 'Cancel', '알림': 'Notice', '오류': 'Error', '데이터가 초기화되었습니다.': 'Data has been reset.', '초기화하시겠습니까?': 'Do you want to reset?',
-  '작업공간의 가져온 데이터, 가공 데이터, 저장 모델이 모두 삭제됩니다.': 'All imported data, processed data and saved models in the workspace will be deleted.',
+  '가공 데이터와 저장 모델이 모두 삭제됩니다. 원본 데이터는 그대로 남습니다.': 'All processed data and saved models will be deleted. The original data will be kept.',
   '저장되지 않은 학습 모델': 'Unsaved Trained Model', '최근 학습된 모델이 저장되지 않았습니다.': 'The most recently trained model has not been saved.',
   '지금 이동하면 저장되지 않은 결과가 사라집니다.': 'If you leave now, unsaved results will be lost.', '이동하시겠습니까?': 'Do you want to leave?',
   '입력값을 확인해 주세요.': 'Please check the input values.', '컬럼을 1개 이상 선택하세요.': 'Select at least 1 column.', '컬럼을 2개 이상 선택하세요.': 'Select at least 2 columns.',
