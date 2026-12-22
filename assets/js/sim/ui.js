@@ -262,6 +262,39 @@ export function settingsCard(title, columns, { width, wide = false, min, cols } 
     h('div', { class: 'set-cols', style: { gridTemplateColumns: cols ?? `repeat(${columns.length}, minmax(0, 1fr))` } }, columns.map(c => h('div', { class: 'set-col' }, c))));
   return card;
 }
+/* ---------- 넓이 조절 손잡이 ---------- */
+// 끌어서 넓이 조절(문제 패널·설정 카드 공용). width(): 지금 넓이, set(w): 적용(0이면 처음 넓이), dir: 오른쪽으로 끌 때 1 넓어짐/-1 좁아짐
+export function dragBar(bar, { key, width, set, dir = 1, scale = () => 1 }) {
+  const root = document.documentElement;
+  let g = null, timer;
+  const redraw = ms => { clearTimeout(timer); timer = setTimeout(() => window.dispatchEvent(new Event('resize')), ms); }; // 그래프는 손이 멈췄을 때만 다시 그린다
+  const sizing = on => { bar.classList.toggle('on', on); root.classList.toggle('qd-sizing', on); };
+  try { set(Number(localStorage.getItem(key)) || 0); } catch { /* 저장소 차단 */ }
+  bar.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); // 패널 밀어 닫기와 겹치지 않게
+  bar.onpointerdown = e => { if (e.button) return; e.preventDefault(); bar.setPointerCapture(e.pointerId); g = { x: e.clientX, w: width(), moved: false }; sizing(true); };
+  bar.onpointermove = e => {
+    if (!g || (!g.moved && Math.abs(e.clientX - g.x) < 3)) return;
+    g.moved = true; set(Math.max(1, g.w + dir * (e.clientX - g.x) / scale())); redraw(120);
+  };
+  bar.onlostpointercapture = () => {
+    if (!g) return;
+    const { moved } = g; g = null; sizing(false);
+    if (!moved) return;
+    set(width()); redraw(0);
+    try { localStorage.setItem(key, width()); } catch { /* 저장소 차단 */ }
+  };
+  bar.ondblclick = () => { set(0); redraw(260); try { localStorage.removeItem(key); } catch { /* 저장소 차단 */ } };
+  return redraw;
+}
+// 왼쪽 설정 카드와 오른쪽 결과 사이에 손잡이를 넣는다. 화면을 그린 뒤 shell.js가 한 번 부르므로 설정 카드가 있는 모든 메뉴에 적용된다.
+// 최소 넓이(설정 카드 min-width, 결과 카드 370.5px)는 CSS flex가 지킨다. 창이 좁아지면 정한 넓이에서 저절로 줄어든다.
+export function splitBar(root, page) {
+  const card = root.querySelector('.pg-body > .set-card');
+  if (!card) return;
+  const w0 = card.style.width, bar = h('div', { class: 'sp', title: '끌어서 크기 조절 (두 번 누르면 처음 크기로)' });
+  dragBar(bar, { key: `aicebasicv.split.${page}`, width: () => card.offsetWidth, set: w => { card.style.width = card.style.flexBasis = w ? `${w}px` : w0; }, scale: appZoom });
+  card.after(bar);
+}
 // 설정 카드의 버튼(분석하기·학습 시작 등)을 누른 시각. 결과 카드를 그 결과로 채울 때만 결과 쪽으로 스크롤한다.
 let lastAct = 0;
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.set-card button, .set-card .abtn')) lastAct = Date.now(); }, true);

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>AICE BASIC 기출 변형</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/css/exam.css?v=20261222v2">
+<link rel="stylesheet" href="assets/css/exam.css?v=20261222v3">
 <style>.rnd-pdf{grid-column:1/-1}@media (min-width:761px){.rnd-grid{grid-template-columns:repeat(2,1fr)}}</style>
 </head>
 <body class="home">
@@ -50,9 +50,9 @@ function draw() {
           <div class="rnd-h"><span class="rnd-n">${esc(x.label)}</span><span class="rnd-k ${x.task === 'classification' ? 'cls' : 'reg'}">${x.task === 'classification' ? '분류' : '회귀'}</span></div>
           <div class="rnd-t">${esc(x.title.replace(/\s*\((분류|회귀)\)$/, ''))}</div>
           <div class="rnd-go">
-            <a class="rnd-b exam" href="exam.html?r=${x.r}&v=20261222v2" target="_blank" rel="noopener">실전 모의고사</a>
-            <a class="rnd-b study" href="exam.html?r=${x.r}&v=20261222v2&mode=study" target="_blank" rel="noopener">해설 같이 보기</a>
-            ${PDF[x.r] ? `<a class="rnd-b study rnd-pdf" href="pdf/round${x.r}.pdf?v=20261222v2" download="${PDF[x.r]}">화면 캡처 해설집 PDF</a>` : ''}
+            <a class="rnd-b exam" href="exam.html?r=${x.r}&v=20261222v3" target="_blank" rel="noopener">실전 모의고사</a>
+            <a class="rnd-b study" href="exam.html?r=${x.r}&v=20261222v3&mode=study" target="_blank" rel="noopener">해설 같이 보기</a>
+            ${PDF[x.r] ? `<a class="rnd-b study rnd-pdf" href="pdf/round${x.r}.pdf?v=20261222v3" download="${PDF[x.r]}">화면 캡처 해설집 PDF</a>` : ''}
           </div>
         </div>`).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
 }

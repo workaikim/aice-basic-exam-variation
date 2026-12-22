@@ -1,5 +1,5 @@
 // AIDU 화면 골격: 상단 파란 바 + 왼쪽 아이콘 레일(마우스를 올리면 펼침) + 본문
-import { h, icon, confirmModal, toast } from './ui.js';
+import { h, icon, confirmModal, toast, splitBar } from './ui.js';
 import { keepScroll } from './keepscroll.js';
 import * as home from './pages/home.js';
 import * as imp from './pages/import.js';
@@ -110,6 +110,7 @@ export function mountShell(root, ctx) {
     try {
       const r = pages[id].render(content, ctx);
       if (typeof r === 'function') cleanup = r;
+      splitBar(content, id);
     } catch (e) { console.warn(e); rescue(id); }
   }
   // 안전망: 화면을 그리다 예상하지 못한 오류가 나도 빈 화면 대신 돌아갈 길을 보여 준다. 답안·시간·저장한 데이터는 건드리지 않는다.

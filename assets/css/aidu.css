@@ -72,11 +72,18 @@
 .rc-act { margin-left: auto; display: inline-flex; gap: 8px; }
 .empty-st { color: var(--a-gray); text-align: center; font-size: 15.5px; padding: 39px 9.5px; }
 
+/* 설정 카드와 결과 사이 넓이 조절 손잡이(ui.js splitBar): 간격(9.5px)은 그대로 두고 양쪽 카드 여백까지 16px을 잡는다. 접기 버튼은 손잡이보다 위에 */
+.sp { position: relative; z-index: 2; flex: 0 0 16px; margin: 0 -12.75px; border-radius: 4px; cursor: col-resize; touch-action: none; transition: background .15s; }
+.sp::before { content: ''; position: sticky; display: block; top: calc(var(--a-vh) / 2 - 42px); width: 7px; height: 44px; margin: calc(var(--a-vh) / 2 - 160px) auto 0; border: solid #8f959e; border-width: 0 2px; }
+.sp:hover, .sp.on { background: #cfe2ff; } .sp:hover::before, .sp.on::before { border-color: var(--a-blue); }
+.set-card.folded + .sp { display: none; }
+html.qd-sizing .set-card { transition: none; }
+
 /* 설정 카드 */
 .set-card { position: relative; padding: 14px 14px 15.5px; flex: 0 1 auto; transition: width .15s; }
 .set-cols { display: grid; gap: 14px; align-items: start; }
 .set-col { min-width: 0; }
-.fold { position: absolute; right: -1px; top: 17.5px; width: 15.5px; height: 23.5px; border: 1px solid var(--a-blue-b); border-radius: 4px 0 0 4px; background: #fff; color: var(--a-blue); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 11.5px; }
+.fold { position: absolute; z-index: 3; right: -1px; top: 17.5px; width: 15.5px; height: 23.5px; border: 1px solid var(--a-blue-b); border-radius: 4px 0 0 4px; background: #fff; color: var(--a-blue); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 11.5px; }
 .set-card.wide ~ .pg-stack { min-width: 370.5px; } /* 넓힌 설정 카드가 결과 영역을 밀어내지 않게 */
 .set-card.folded { width: 43px !important; flex-basis: 43px !important; min-width: 43px !important; padding: 14px 0; overflow: hidden; }
 .set-card.folded .set-cols, .set-card.folded .card-t { visibility: hidden; }
@@ -319,7 +326,7 @@
 /* 본문이 좁을 때(문제 패널이 열린 1024~1280 화면 등): 카드를 옆으로 늘어놓지 않고 위아래로 쌓는다.
    stk-s/m/l = 옆으로 놓으려면 필요한 폭이 작은/중간/큰 화면 */
 @container amain (max-width: 960px) {
-  .pg-body.stk-l { flex-direction: column; min-height: 0; }
+  .pg-body.stk-l { flex-direction: column; min-height: 0; } .pg-body.stk-l > .sp { display: none; }
   .pg-body.stk-l > * { width: auto !important; flex: none !important; min-width: 0 !important; }
   .pg-body.stk-l > .res-card, .pg-body.stk-l > .pg-stack { min-height: max(460px, calc(var(--a-vh) - 110px)); }
   .pg-body.stk-l > .set-card .fold { display: none; }
@@ -327,7 +334,7 @@
   .pg-body.stk-l > .set-card.folded :is(.set-cols, .card-t) { visibility: visible; }
 }
 @container amain (max-width: 900px) {
-  .pg-body.stk-m { flex-direction: column; min-height: 0; }
+  .pg-body.stk-m { flex-direction: column; min-height: 0; } .pg-body.stk-m > .sp { display: none; }
   .pg-body.stk-m > * { width: auto !important; flex: none !important; min-width: 0 !important; }
   .pg-body.stk-m > .res-card, .pg-body.stk-m > .pg-stack { min-height: max(460px, calc(var(--a-vh) - 110px)); }
   .pg-body.stk-m > .set-card .fold { display: none; }
@@ -335,7 +342,7 @@
   .pg-body.stk-m > .set-card.folded :is(.set-cols, .card-t) { visibility: visible; }
 }
 @container amain (max-width: 700px) {
-  .pg-body.stk-s { flex-direction: column; min-height: 0; }
+  .pg-body.stk-s { flex-direction: column; min-height: 0; } .pg-body.stk-s > .sp { display: none; }
   .pg-body.stk-s > * { width: auto !important; flex: none !important; min-width: 0 !important; }
   .pg-body.stk-s > .res-card, .pg-body.stk-s > .pg-stack { min-height: max(460px, calc(var(--a-vh) - 110px)); }
   .pg-body.stk-s > .set-card .fold { display: none; }
@@ -346,6 +353,7 @@
 /* 모델 활용: 세 카드(설정·모델 정보·결과)를 나란히 놓기엔 좁을 때(문제 패널을 연 1280~1536 화면)
    결과를 설정 오른쪽에 크게 두고, 참고용인 모델 정보는 설정 아래로 내린다 — 위아래로 쌓으면 결과가 맨 아래 화면 밖으로 밀려난다 */
 @container amain (max-width: 1120px) {
+  .pg-body.use-l > .sp { display: none; }
   .pg-body.use-l { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .pg-body.use-l > .set-card { grid-column: 1; grid-row: 1; width: auto !important; min-width: 0 !important; }
   .pg-body.use-l > .set-card .fold { display: none; }
@@ -374,7 +382,7 @@
 /* 좁은 화면 */
 @media (max-width: 640px) {
   .a-rail.x { box-shadow: 0 0 0 100vmax rgba(15, 23, 36, .32); } /* 펼친 메뉴 뒤를 어둡게 — 바깥을 탭하면 접힌다 */
-  .pg-body { flex-direction: column; min-height: 0; }
+  .pg-body { flex-direction: column; min-height: 0; } .pg-body > .sp { display: none; }
   .set-card, .imp-l, .info-card { width: auto !important; flex-basis: auto !important; min-width: 0 !important; }
   .res-card { min-width: 0 !important; min-height: 360px; }
   .set-card.wide ~ .pg-stack { min-width: 0; }

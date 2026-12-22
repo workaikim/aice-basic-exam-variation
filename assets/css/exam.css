@@ -37,7 +37,7 @@ html.qd-on .aidu .a-body { margin-right: calc(var(--qdw) / var(--a-zoom, 1)); }
 .qd { padding-left: 16px; }
 .qd-size { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: col-resize; touch-action: none; background: #e9ecf0; border-left: 1px solid #dfe2e6; transition: background .15s; }
 .qd-size::before { content: ''; position: absolute; left: 4px; top: 50%; width: 7px; height: 44px; margin-top: -22px; border: solid #8f959e; border-width: 0 2px; }
-.qd-size:hover, .qd-sizing .qd-size { background: #cfe2ff; } .qd-size:hover::before, .qd-sizing .qd-size::before { border-color: var(--blue); }
+.qd-size:hover, .qd-size.on { background: #cfe2ff; } .qd-size:hover::before, .qd-size.on::before { border-color: var(--blue); }
 .qd:not(.open) .qd-size { visibility: hidden; }
 html.qd-sizing, html.qd-sizing * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
 html.qd-sizing .aidu .a-body { transition: none; }
