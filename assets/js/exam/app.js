@@ -147,6 +147,7 @@ async function main() {
   mountSheet($('sheet'), {
     meta, questions, answers, flags, review: null,
     onAnswer: (id, v) => { answers[id] = v; put('answers', answers); setCnt(); },
+    onSubmit: () => $('submit').click(),
     onFlag: (id, on) => { if (on) flags[id] = true; else delete flags[id]; put('flags', flags); },
   });
   setCnt();

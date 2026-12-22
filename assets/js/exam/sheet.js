@@ -1,4 +1,4 @@
-// 오른쪽 문제 패널: 문제 상황 / 문항 1개씩 보기 / 번호판 / 체크 표시 / 제출 후 해설 같이 보기
+// 오른쪽 문제 패널: [시험 정보 | 시험 문항] 탭 / 왼쪽 세로 번호판 / 문항 1개씩 보기 / 체크 표시 / 제출 후 해설 같이 보기
 import { h } from '../sim/ui.js';
 
 const MARK = '①②③④⑤';
@@ -21,14 +21,20 @@ export function areaOf(q) {
 export const choiceText = (q, v) => (q.choices[v - 1] !== undefined ? `${MARK[v - 1]} ${q.choices[v - 1]}` : '');
 export const answerText = q => (q.type === 'choice' ? choiceText(q, Number(q.answer)) : String(q.answer));
 
-// root: 패널 본문 요소. st: { meta, questions, answers, flags, onAnswer(id, v), onFlag(id, on), review: null | per[] }
+// root: 패널 본문 요소. st: { meta, questions, answers, flags, onAnswer(id, v), onFlag(id, on), onSubmit?(), review: null | per[] }
 export function mountSheet(root, st) {
   const { meta, questions } = st;
-  let cur = -1; // -1 = 문제 상황
-  const nav = h('div', { class: 'qs-nav' });
+  let cur = 0, info = true; // info = 시험 정보 탭. 탭을 오가도 두 화면을 그대로 두고 보이기만 바꾼다
+  const tab = (t, on) => h('button', { type: 'button', role: 'tab', class: 'qs-tab', onclick: () => show(on) }, t);
+  const tabs = [tab('시험 정보', true), tab('시험 문항', false)];
+  const nums = questions.map((q, i) => h('button', { type: 'button', onclick: () => go(i) }, `${i + 1}번`));
+  const nav = h('div', { class: 'qs-nav' }, nums);
+  const scen = h('div', { class: 'qs-body' });
   const body = h('div', { class: 'qs-body' });
+  const main = h('div', { class: 'qs-main' }, nav, body);
   const foot = h('div', { class: 'qs-foot' });
-  root.replaceChildren(nav, body, foot);
+  const top = new Map(); // 탭별 스크롤 위치
+  root.replaceChildren(h('div', { class: 'qs-tabs', role: 'tablist' }, tabs), scen, main, foot);
 
   const stateOf = (q, i) => {
     if (st.review) return st.review[i].ok ? 'ok' : 'no';
@@ -36,16 +42,25 @@ export function mountSheet(root, st) {
     if (st.study && st.study.show) return st.study.grade(q, st.answers[q.id]) ? 'ok' : 'no';
     return 'done';
   };
+  const legend = () => (st.review ? [['ok', '정답'], ['no', '오답·무응답']]
+    : st.study && st.study.show ? [['ok', '맞힘'], ['no', '틀림'], ['', '안 함']]
+    : st.study ? [['done', '답함'], ['', '안 함']]
+    : [['done', '답함'], ['', '안 함'], ['flag', '다시 볼 문제']]);
   function drawNav() {
-    nav.replaceChildren(
-      h('button', { type: 'button', class: 'qs-scen' + (cur === -1 ? ' cur' : ''), onclick: () => go(-1) }, '문제 상황'),
-      h('div', { class: 'qs-nums' }, questions.map((q, i) => h('button', {
-        type: 'button', class: `qs-n ${stateOf(q, i)}${i === cur ? ' cur' : ''}${st.flags[q.id] ? ' flag' : ''}`, onclick: () => go(i), title: `문제 ${i + 1}`,
-      }, i + 1))),
-      st.review ? h('div', { class: 'qs-legend' }, h('span', { class: 'lg ok' }, '정답'), h('span', { class: 'lg no' }, '오답·무응답'))
-        : st.study && st.study.show ? h('div', { class: 'qs-legend' }, h('span', { class: 'lg ok' }, '맞힘'), h('span', { class: 'lg no' }, '틀림'), h('span', { class: 'lg' }, '안 함'))
-        : st.study ? h('div', { class: 'qs-legend' }, h('span', { class: 'lg done' }, '답함'), h('span', { class: 'lg' }, '안 함'))
-        : h('div', { class: 'qs-legend' }, h('span', { class: 'lg done' }, '답함'), h('span', { class: 'lg' }, '안 함'), h('span', { class: 'lg flag' }, '다시 볼 문제')));
+    const names = Object.fromEntries(legend());
+    nums.forEach((b, i) => {
+      const q = questions[i], s = stateOf(q, i), f = st.flags[q.id];
+      b.className = `qs-n ${s}${i === cur ? ' cur' : ''}${f ? ' flag' : ''}`;
+      b.title = `${i + 1}번 · ${names[s]}${f ? ' · 다시 볼 문제' : ''}`;
+      b.setAttribute('aria-label', b.title);
+      if (i === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  // 번호판이 따로 스크롤될 만큼 낮은 창에서도 지금 번호는 늘 보이게
+  function seeCur() {
+    const b = nums[cur], y = b.offsetTop - nav.offsetTop;
+    if (y - 8 < nav.scrollTop) nav.scrollTop = y - 8;
+    else if (y + b.offsetHeight + 8 > nav.scrollTop + nav.clientHeight) nav.scrollTop = y + b.offsetHeight + 8 - nav.clientHeight;
   }
   function scenario() {
     return h('div', { class: 'qs-scen-b' },
@@ -88,8 +103,8 @@ export function mountSheet(root, st) {
     }
     if (q.type === 'choice') {
       return h('div', { class: 'qs-choices' }, q.choices.map((c, j) => h('button', {
-        type: 'button', class: 'qs-ch' + (Number(v) === j + 1 ? ' on' : ''), onclick: () => { st.onAnswer(q.id, j + 1); draw(); },
-      }, h('span', { class: 'qs-cn' }, MARK[j]), h('span', { class: 'qs-ct', html: c }))));
+        type: 'button', class: 'qs-ch' + (Number(v) === j + 1 ? ' on' : ''), 'aria-pressed': String(Number(v) === j + 1), onclick: () => { st.onAnswer(q.id, j + 1); draw(); },
+      }, h('span', { class: 'qs-cn' }, j + 1), h('span', { class: 'qs-ct', html: c }))));
     }
     const inp = h('input', { class: 'qs-inp', type: 'text', inputmode: q.type === 'number' ? 'decimal' : 'text', value: v ?? '', placeholder: q.type === 'number' ? '숫자로 입력' : '답을 입력', oninput: e => { st.onAnswer(q.id, e.target.value); drawNav(); }, onchange: () => { if (st.study) body.replaceChildren(question(cur)); /* 번호판·다음 버튼까지 다시 그리면 누르던 첫 클릭이 사라진다 */ }, onkeydown: e => { if (e.key === 'Enter' && st.study) draw(); } });
     return h('label', { class: 'qs-ans' }, h('span', { class: 'qs-k' }, '답안'), inp, h('span', { class: 'qs-hint' }, q.type === 'number' ? '숫자만 입력 (쉼표·단위 없이)' : '대소문자·띄어쓰기는 구분하지 않습니다'));
@@ -97,24 +112,39 @@ export function mountSheet(root, st) {
   function question(i) {
     const q = questions[i];
     return h('div', { class: 'qs-q' },
-      h('div', { class: 'qs-qh' }, h('span', { class: 'qs-no' }, `문제 ${i + 1}`), h('span', { class: 'qs-area' }, areaOf(q)), h('span', { class: 'qs-pt' }, `${q.points}점`),
+      h('div', { class: 'qs-qh' }, h('span', { class: 'qs-no' }, `문항 ${i + 1}`), h('span', { class: 'qs-area' }, areaOf(q)), h('span', { class: 'qs-pt' }, `${q.points}점`),
         st.review || st.study ? null : h('button', { type: 'button', class: 'qs-flag' + (st.flags[q.id] ? ' on' : ''), onclick: () => { st.onFlag(q.id, !st.flags[q.id]); draw(); } }, st.flags[q.id] ? '★ 다시 볼 문제' : '☆ 다시 볼 문제')),
       h('div', { class: 'qs-text', html: q.text }),
       q.bullets ? h('div', { class: 'qs-cond' }, h('div', { class: 'qs-k' }, '조건'), h('ul', {}, q.bullets.map(b => h('li', { html: b })))) : null,
-      answerBox(q));
+      answerBox(q),
+      h('div', { class: 'qs-legend' }, legend().map(([k, t]) => h('span', { class: `lg ${k}` }, t))));
   }
   function drawFoot() {
+    const last = cur >= questions.length - 1;
     foot.replaceChildren(
-      h('button', { type: 'button', class: 'qs-mv', disabled: cur <= -1, onclick: () => go(cur - 1) }, '‹ 이전'),
-      h('span', { class: 'qs-pos' }, cur === -1 ? '문제 상황' : `${cur + 1} / ${questions.length}`),
-      h('button', { type: 'button', class: 'qs-mv primary', disabled: cur >= questions.length - 1, onclick: () => go(cur + 1) }, '다음 ›'));
+      h('button', { type: 'button', class: 'qs-mv', disabled: cur <= 0, onclick: () => go(cur - 1) }, '‹ 이전'),
+      h('span', { class: 'qs-pos' }, `${cur + 1} / ${questions.length}`),
+      last && st.onSubmit ? h('button', { type: 'button', class: 'qs-mv primary', onclick: st.onSubmit }, '최종 제출')
+        : h('button', { type: 'button', class: 'qs-mv primary', disabled: last, onclick: () => go(cur + 1) }, '다음 ›'));
   }
   function draw() {
     drawNav();
-    body.replaceChildren(cur === -1 ? scenario() : question(cur));
+    body.replaceChildren(question(cur));
     drawFoot();
   }
-  function go(i) { cur = Math.max(-1, Math.min(questions.length - 1, i)); draw(); body.scrollTop = 0; }
+  function show(on) {
+    const from = info ? scen : body, to = on ? scen : body;
+    top.set(from, from.scrollTop);
+    info = on;
+    scen.hidden = !on; main.hidden = foot.hidden = on;
+    tabs.forEach((b, i) => b.setAttribute('aria-selected', String((i === 0) === on)));
+    to.scrollTop = top.get(to) || 0;
+    if (!on) seeCur();
+  }
+  function go(i) { cur = Math.max(0, Math.min(questions.length - 1, i)); draw(); show(false); body.scrollTop = 0; }
+  scen.replaceChildren(scenario());
+  window.addEventListener('resize', () => { if (!info) seeCur(); });
+  show(true);
   draw();
   return { go, redraw: draw, cur: () => cur };
 }
