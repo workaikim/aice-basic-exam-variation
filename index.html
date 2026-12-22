@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AICE BASIC 기출 변형</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/exam.css?v=20261222v1">
+<style>.rnd-pdf{grid-column:1/-1}@media (min-width:761px){.rnd-grid{grid-template-columns:repeat(2,1fr)}}</style>
+</head>
+<body class="home">
+<header class="hp-top"><h1>AICE BASIC 기출 변형</h1></header>
+<main class="hp-wrap">
+  <section id="rounds" class="hp-card">
+    <div id="groups"></div>
+  </section>
+
+  <section id="rules" class="hp-card rules">
+    <div class="hp-bar"><span class="card-t">시험 안내</span></div>
+    <ul>
+      <li>시험 시간은 <b>60분</b>, <b>80점 이상 합격</b>입니다. 회차마다 문항 수와 배점이 다를 수 있습니다(합계 100점).</li>
+      <li>[실전 모의고사]를 여는 순간부터 시간이 흐르며, 새로고침하거나 창을 닫아도 시간은 계속 흐릅니다.</li>
+      <li>답안은 입력할 때마다 이 기기에 자동 저장되고, 시간이 끝나면 자동 제출됩니다.</li>
+      <li>문제는 화면 오른쪽 <b>[문제]</b> 탭을 눌러 펼치고 닫습니다. 휴대폰에서는 탭을 왼쪽으로 끌어 열고, 오른쪽으로 밀어 닫을 수 있습니다. 헷갈리는 문제는 ☆로 표시해 두세요.</li>
+      <li>제출 후에는 결과표에서 문항을 눌러 <b>해설 보기</b>로 들어가, 해설과 AIDU 풀이 순서를 보면서 같은 화면에서 다시 따라 해 볼 수 있습니다.</li>
+      <li>실제 AIDU와 같은 순서로 풀기: 데이터 가져오기 → 분석 → 가공·<b>가공데이터 저장</b> → 학습 → 모델 저장 → 활용.</li>
+    </ul>
+  </section>
+</main>
+<script type="module">
+// 캡처 화면이 들어 있는 해설 PDF가 있는 회차: 회차 번호 → 내려받을 때 쓰는 파일 이름
+const PDF = { 13: '기출변형1회_편의점_화면캡처해설집.pdf', 14: '기출변형2회_원전_화면캡처해설집.pdf' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ls = (r, k) => { try { return JSON.parse(localStorage.getItem(`aicebasicv.r${r}.${k}`)); } catch { return null; } };
+function status(r) {
+  if (ls(r, 'submitted')) { const s = ls(r, 'score'); return { k: 'done', t: s == null ? '결과 보기' : `결과 ${s}점` }; }
+  if (ls(r, 'startedAt')) return { k: 'ing', t: '이어 풀기' };
+  return { k: '', t: '시작' };
+}
+let rounds = [];
+function draw() {
+  const groups = [];
+  for (const x of rounds) { let g = groups.find(g => g.name === x.group); if (!g) groups.push(g = { name: x.group, items: [] }); g.items.push(x); }
+  $('groups').innerHTML = groups.length ? groups.map(g => `
+    <div class="hp-group"><div class="hp-gt">${esc(g.name.replace(/\s*·.*$/, ''))}</div>
+      <div class="rnd-grid">${g.items.map(x => `
+        <div class="rnd">
+          <div class="rnd-h"><span class="rnd-n">${esc(x.label)}</span><span class="rnd-k ${x.task === 'classification' ? 'cls' : 'reg'}">${x.task === 'classification' ? '분류' : '회귀'}</span></div>
+          <div class="rnd-t">${esc(x.title.replace(/\s*\((분류|회귀)\)$/, ''))}</div>
+          <div class="rnd-go">
+            <a class="rnd-b exam" href="exam.html?r=${x.r}&v=20261222v1" target="_blank" rel="noopener">실전 모의고사</a>
+            <a class="rnd-b study" href="exam.html?r=${x.r}&v=20261222v1&mode=study" target="_blank" rel="noopener">해설 같이 보기</a>
+            ${PDF[x.r] ? `<a class="rnd-b study rnd-pdf" href="pdf/round${x.r}.pdf?v=20261222v1" download="${PDF[x.r]}">화면 캡처 해설집 PDF</a>` : ''}
+          </div>
+        </div>`).join('')}</div></div>`).join('') : '<p class="foot">해당하는 회차가 없습니다.</p>';
+}
+async function open() {
+  rounds = await (await fetch('rounds/index.json', { cache: 'no-cache' })).json();
+  draw();
+}
+// 새 탭에서 풀고 돌아오면 진행 상태(이어 풀기·결과)를 다시 그린다
+window.addEventListener('focus', () => { if (rounds.length) draw(); });
+window.addEventListener('storage', () => { if (rounds.length) draw(); });
+open();
+</script>
+</body>
+</html>
